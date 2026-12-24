@@ -1,8 +1,7 @@
-version: '2.1'
 services:
 
   postgres:
-    image: postgres
+    image: postgres:19
     ports: ["5432:5432"]
     environment:
       POSTGRES_DB: db

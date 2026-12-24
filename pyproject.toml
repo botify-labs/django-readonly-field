@@ -1,55 +1,74 @@
 [build-system]
-requires = ["poetry-core", "poetry-dynamic-versioning"]
-build-backend = "poetry_dynamic_versioning.backend"
+requires = ["hatchling", "uv-dynamic-versioning"]
+build-backend = "hatchling.build"
 
-[tool.poetry]
+[project]
 name = "django-readonly-field"
-version = "0.0.0"
+dynamic = ["version"]
 description = "Make Django model fields readonly"
-authors = ["Joachim Jablon <ewjoachim@gmail.com>"]
-maintainers = ["Sofien Ben Ayed <sofien@botify.com>"]
-license = "MIT"
 readme = "README.rst"
-repository = "https://github.com/botify-labs/django-readonly-field"
-documentation = "https://django-readonly-field.readthedocs.io/en/latest/"
-keywords = ["django", "posgresql", "read-only"]
+license = "MIT"
+authors = [{ name = "Joachim Jablon", email = "ewjoachim@gmail.com" }]
+maintainers = [{ name = "Sofien Ben Ayed", email = "sofien@botify.com" }]
+keywords = ["django", "postgresql", "read-only"]
 classifiers = [
     "Intended Audience :: Developers",
-    "License :: OSI Approved :: MIT License",
     "Development Status :: 5 - Production/Stable",
     "Framework :: Django",
-    "Framework :: Django :: 4.2",
-    "Framework :: Django :: 5.0",
-    "Framework :: Django :: 5.1",
+    "Framework :: Django :: 5.2",
+    "Framework :: Django :: 6.0",
+    "Framework :: Django :: 6.1",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Programming Language :: Python :: 3.15",
+]
+requires-python = ">=3.11"
+dependencies = ["django>=5.2"]
+
+[project.urls]
+Repository = "https://github.com/botify-labs/django-readonly-field"
+Documentation = "https://django-readonly-field.readthedocs.io/en/latest/"
+
+[dependency-groups]
+dev = [
+    "dj-database-url",
+    "django-upgrade",
+    "prek",
+    "psycopg2-binary",
+    "pytest",
+    "pytest-cov",
+    "pytest-django",
+    "requests",
+    "ruff",
+    "zizmor",
+]
+docs = ["sphinx; python_version >= '3.13'"]
+django-5-2 = ["django==5.2.*"]
+django-6-0 = ["django==6.0.*; python_version >= '3.12'"]
+django-6-1 = ["django==6.1.*; python_version >= '3.12'"]
+
+[tool.hatch.version]
+source = "uv-dynamic-versioning"
+
+[tool.hatch.build.targets.sdist]
+include = ["django_readonly_field"]
+
+[tool.uv-dynamic-versioning]
+pattern = "default-unprefixed"
+
+[tool.uv]
+cache-keys = [{ file = "pyproject.toml" }, { git = { commit = true, tags = true } }]
+exclude-newer = "5 days"
+conflicts = [
+    [{ group = "django-5-2" }, { group = "django-6-0" }, { group = "django-6-1" }],
 ]
 
-[tool.poetry.dependencies]
-python = "^3.8"
-django = "*"
-
-[tool.poetry.group.dev.dependencies]
-build = "*"
-dj-database-url = "*"
-flake8 = "*"
-psycopg2-binary = "*"
-pytest = "*"
-pytest-cov = "*"
-pytest-django = "*"
-requests = "*"
-Sphinx = "*"
-tox = "*"
-twine = "*"
-
-[tool.poetry-dynamic-versioning]
-enable = true
-pattern = '(?P<base>\d+\.\d+\.\d+)'
-
-[tool.isort]
-profile = "black"
-
-[tool.doc8]
-max-line-length = 88
-ignore-path = "docs/_build"
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "UP"] # pycodestyle, Pyflakes, isort, pyupgrade
+ignore = ["E501"]
 
 [tool.pytest.ini_options]
 DJANGO_SETTINGS_MODULE = "tests.readonly_project.settings"
@@ -58,12 +77,7 @@ addopts = """
     --cov=django_readonly_field -vv --strict-markers -rfE -s
 """
 testpaths = ["tests/"]
-filterwarnings = [
-    "error",
-    "ignore:.*distutils Version classes are deprecated.*:DeprecationWarning",
-    "ignore:.*_SixMetaPathImporter",
-    "ignore:.*cgi",
-]
+filterwarnings = ["error"]
 
 [tool.coverage.run]
 relative_files = true

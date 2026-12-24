@@ -5,16 +5,18 @@
 # Required
 version: 2
 
-# TODO: Remove existing warnings in the Sphinx build, then uncomment the following
-# sphinx:
-#   fail_on_warning: true
+sphinx:
+  configuration: docs/conf.py
+  fail_on_warning: true
 
 build:
-  os: ubuntu-20.04
+  os: ubuntu-lts-latest
   tools:
     python: '3'
-  jobs:
-    post_create_environment:
-      - python -m pip install poetry
-    post_install:
-      - VIRTUAL_ENV=$READTHEDOCS_VIRTUALENV_PATH python -m poetry install
+
+python:
+  install:
+    - method: uv
+      command: sync
+      groups:
+        - docs

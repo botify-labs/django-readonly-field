@@ -3,53 +3,41 @@ name: CI
 on:
   pull_request:
   push:
-    branches:
-      - "master"
-    tags:
-      - "*"
+    branches: [master]
+    tags: ["*"]
+
+env:
+  UV_FROZEN: "true"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  build:
-    # When testing new Python or Django versions, one should use the
-    # filterwarnings definition of setup.cfg to turn deprecation warnings
-    # into errors.
+  tests:
+    name: Python ${{ matrix.python-version }} / Django ${{ matrix.django-version }}
+    runs-on: ubuntu-latest
     strategy:
+      fail-fast: false
       matrix:
         include:
-          - name: Python 3.8 / Django 4.2
-            python_version: "3.8"
-            tox_env: py38-django42
-
-          - name: Python 3.9 / Django 4.2
-            python_version: "3.9"
-            tox_env: py39-django42
-
-          - name: Python 3.10 / Django 4.2
-            python_version: "3.10"
-            tox_env: py310-django42
-
-          - name: Python 3.11 / Django 4.2
-            python_version: "3.11"
-            tox_env: py311-django42
-
-          - name: Python 3.12 / Django 4.2
-            python_version: "3.12"
-            tox_env: py312-django42
-
-          - name: Python 3.12 / Django 5.0
-            python_version: "3.12"
-            tox_env: py312-django50
-
-          - name: Python 3.12 / Django 5.1
-            python_version: "3.12"
-            tox_env: py312-django51
-
-    name: "${{ matrix.name }}"
-    runs-on: ubuntu-latest
-
+          - { python-version: "3.11", django-version: "5.2" }
+          - { python-version: "3.12", django-version: "5.2" }
+          - { python-version: "3.13", django-version: "5.2" }
+          - { python-version: "3.14", django-version: "5.2" }
+          - { python-version: "3.12", django-version: "6.0" }
+          - { python-version: "3.13", django-version: "6.0" }
+          - { python-version: "3.14", django-version: "6.0" }
+          - { python-version: "3.12", django-version: "6.1" }
+          - { python-version: "3.13", django-version: "6.1" }
+          - { python-version: "3.14", django-version: "6.1" }
+          - { python-version: "3.15", django-version: "6.1" }
     services:
       postgres:
-        image: postgres
+        image: postgres:19@sha256:a3b48114862b375a73475637947e96ac529f8833eb805f85e9b3c7257e5f03e8
         # Set health checks to wait until postgres has started
         env:
           POSTGRES_PASSWORD: postgres
@@ -59,68 +47,96 @@ jobs:
           --health-timeout 5s
         ports:
           - 5432:5432
-
     steps:
-      - uses: actions/checkout@v4
-
-      - name: Install poetry
-        run: pipx install poetry
-
-      - name: Set up Python
-        id: setup-python
-        uses: actions/setup-python@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          python-version: ${{ matrix.python_version }}
-          cache: poetry
-
-      - name: Install tox
-        run: pipx install tox
-
-      - name: Run ${{ matrix.name }}
-        run: tox -e ${{ matrix.tox_env }}
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
+        with:
+          version: "0.14.0"
+          enable-cache: false
+          python-version: ${{ matrix.python-version }}
+      - run: uv run --group "django-$DJANGO_VERSION" pytest
         env:
+          DJANGO_VERSION: ${{ matrix.django-version }}
           DATABASE_URL: postgres://postgres:postgres@localhost:5432/test
-          COVERAGE_FILE: ".coverage.${{ matrix.tox_env }}"
-
-      - name: Store coverage file
-        uses: actions/upload-artifact@v3
+          COVERAGE_FILE: .coverage.${{ matrix.python-version }}-${{ matrix.django-version }}
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: coverage
-          path: .coverage.${{ matrix.tox_env }}
+          name: coverage-${{ matrix.python-version }}-${{ matrix.django-version }}
+          path: .coverage.${{ matrix.python-version }}-${{ matrix.django-version }}
+          include-hidden-files: true
+
+  lint:
+    name: Lint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
+        with:
+          version: "0.14.0"
+          enable-cache: false
+          python-version: "3.14"
+      - run: uv sync
+      - run: uv run --group dev prek run --all-files --show-diff-on-failure
+      - run: uv run --group docs sphinx-build -W docs docs/_build/html
 
   coverage:
     name: Coverage
     runs-on: ubuntu-latest
-    needs: build
+    needs: tests
     permissions:
-      pull-requests: write
-      contents: write
+      pull-requests: write # comment on the PR
+      contents: write # push to the coverage data branch
     steps:
-      - uses: actions/checkout@v4
-
-      - uses: actions/download-artifact@v3
-        id: download
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          name: "coverage"
-
-      - name: Coverage comment
-        id: coverage_comment
-        uses: py-cov-action/python-coverage-comment-action@v3
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          pattern: coverage-*
+          merge-multiple: true
+      - id: coverage_comment
+        uses: py-cov-action/python-coverage-comment-action@07249dd712cd2464873eb8a59a24f97fd281e76f # v4.6
+        with:
+          GITHUB_TOKEN: ${{ github.token }}
           MERGE_COVERAGE_FILES: true
-
-      - name: Store Pull Request comment to be posted
-        uses: actions/upload-artifact@v3
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: steps.coverage_comment.outputs.COMMENT_FILE_WRITTEN == 'true'
         with:
           name: python-coverage-comment-action
           path: python-coverage-comment-action.txt
 
-  report-status:
+  success:
     name: success
     runs-on: ubuntu-latest
-    needs: build
+    if: always()
+    needs: [tests, lint, coverage]
     steps:
-      - name: Report success
-        run: echo 'Success !'
+      # Accept only "success": a job that never got a machine ends as "abandoned".
+      - run: jq -e 'all(.[]; .result == "success")' <<< "$NEEDS"
+        env:
+          NEEDS: ${{ toJSON(needs) }}
+
+  publish:
+    name: Publish to PyPI
+    runs-on: ubuntu-latest
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/')
+    needs: success
+    environment: release
+    permissions:
+      id-token: write # PyPI trusted publishing
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
+        with:
+          version: "0.14.0"
+          enable-cache: false
+          python-version: "3.14"
+      - run: uv build
+      - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3

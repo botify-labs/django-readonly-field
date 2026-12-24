@@ -16,7 +16,7 @@ Django Readonly Field
     :target: https://github.com/botify-labs/django-readonly-field/
     :alt: GitHub Repository
 
-.. |ci| image:: https://img.shields.io/github/actions/workflow/status/botify-labs/django-readonly-field/ci.yml?logo=github&branch=main
+.. |ci| image:: https://img.shields.io/github/actions/workflow/status/botify-labs/django-readonly-field/ci.yml?logo=github&branch=master
     :target: https://github.com/botify-labs/django-readonly-field/actions?workflow=CI
     :alt: Continuous Integration
 
@@ -40,8 +40,8 @@ Requirements
 ------------
 
 + **Postgresql only**
-+ Django, tested from 4.2 to 5.1
-+ With Python, tested from 3.8 to 3.12
++ Django, tested from 5.2 to 6.1
++ With Python, tested from 3.11 to 3.15
 
 Documentation
 -------------
@@ -93,27 +93,26 @@ You might have to write an SQL migration for this.
 Running Tests
 --------------
 
-You will need a usable Postgresql database in order to test the project.
+You will need `uv <https://docs.astral.sh/uv/>`_, and a usable Postgresql database
+in order to test the project. ``docker-compose.yml`` provides one.
 
 ::
 
-    source <YOURVIRTUALENV>/bin/activate
-    export DATABASE_URL=postgres://USER:PASSWORD@HOST:PORT/NAME
-    (myenv) $ pip install -r requirements.txt
+    $ docker compose up -d
+    $ export DATABASE_URL=postgres://postgres:password@localhost:5432/db
 
-Run tests for a specific version
-
-::
-
-    (myenv) $ pytest
-
-
-Run tests for all versions (if tox is installed globally, you don't need a
-virtual environment)
+Run tests
 
 ::
 
-    $ tox
+    $ uv run pytest
+
+
+Run tests for a specific version of Python and Django
+
+::
+
+    $ uv run --python 3.14 --group django-6-0 pytest
 
 
 Credits

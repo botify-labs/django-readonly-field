@@ -62,11 +62,10 @@ Ready to contribute? Here's how to set up `django-readonly-field` for local deve
 
     $ git clone git@github.com:your_name_here/django-readonly-field.git
 
-3. Install your local copy into a virtualenv. Assuming you have virtualenvwrapper installed, this is how you set up your fork for local development::
+3. Install `uv <https://docs.astral.sh/uv/>`_. This is how you set up your fork for local development::
 
-    $ mkvirtualenv django-readonly-field
     $ cd django-readonly-field/
-    $ python setup.py develop
+    $ uv sync
 
 4. Create a branch for local development::
 
@@ -74,14 +73,14 @@ Ready to contribute? Here's how to set up `django-readonly-field` for local deve
 
    Now you can make your changes locally.
 
-5. When you're done making changes, check that your changes pass flake8 and the
-   tests, including testing other Python versions with tox::
+5. When you're done making changes, check that your changes pass the linters and the
+   tests::
 
-        $ flake8 django_readonly_field tests
-        $ python setup.py test
-        $ tox
+        $ uv run prek run --all-files
+        $ uv run pytest
 
-   To get flake8 and tox, just pip install them into your virtualenv.
+   See "Running Tests" in README.rst for the database that the tests need, and for how
+   to test other Python and Django versions.
 
 6. Commit your changes and push your branch to GitHub::
 
@@ -107,4 +106,4 @@ Tips
 
 To run a subset of tests::
 
-    $ pytest tests/test_django_readonly_field
+    $ uv run pytest tests/test_readonly.py

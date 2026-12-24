@@ -22,7 +22,7 @@ class ReadonlyFieldTest(TestCase):
     def setUpTestData(cls):
         cls.peugeot_car = Car.objects.create(wheel_number=5)
         connection.cursor().execute(
-            "UPDATE readonly_app_car " "SET manufacturer='Peugeot' WHERE id=%s",
+            "UPDATE readonly_app_car SET manufacturer='Peugeot' WHERE id=%s",
             [cls.peugeot_car.pk],
         )
 

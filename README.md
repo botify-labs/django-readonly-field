@@ -4,10 +4,10 @@
 
 | Name                                    |    Stmts |     Miss |   Branch |   BrPart |   Cover |   Missing |
 |---------------------------------------- | -------: | -------: | -------: | -------: | ------: | --------: |
-| django\_readonly\_field/\_\_init\_\_.py |        4 |        1 |        2 |        1 |     67% |         7 |
-| django\_readonly\_field/apps.py         |       19 |        0 |        4 |        0 |    100% |           |
-| django\_readonly\_field/compiler.py     |       37 |        0 |       12 |        0 |    100% |           |
-|                               **TOTAL** |   **60** |    **1** |   **18** |    **1** | **97%** |           |
+| django\_readonly\_field/\_\_init\_\_.py |        2 |        0 |        0 |        0 |    100% |           |
+| django\_readonly\_field/apps.py         |       19 |        0 |        2 |        0 |    100% |           |
+| django\_readonly\_field/compiler.py     |       37 |        2 |        8 |        0 |     96% |     71-79 |
+| **TOTAL**                               |   **58** |    **2** |   **10** |    **0** | **97%** |           |
 
 
 ## Setup coverage badge

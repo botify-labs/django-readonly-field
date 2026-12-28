@@ -6,7 +6,7 @@ class Car(models.Model):
     manufacturer = models.CharField(max_length=100)
 
     def __str__(self):
-        return "{car.manufacturer} Car with {car.wheel_number} wheels".format(car=self)
+        return f"{self.manufacturer} Car with {self.wheel_number} wheels"
 
     class ReadonlyMeta:
         readonly = ["manufacturer"]
@@ -38,7 +38,7 @@ class Bus(models.Model):
     manufacturer = models.CharField(max_length=100)
 
     def __str__(self):
-        return "{car.manufacturer} Bus with {car.wheel_number} wheels".format(car=self)
+        return f"{self.manufacturer} Bus with {self.wheel_number} wheels"
 
     class ReadonlyMeta:
         readonly = ["wheel_number"]

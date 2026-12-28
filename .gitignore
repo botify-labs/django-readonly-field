@@ -24,7 +24,6 @@ pip-log.txt
 
 # Unit test / coverage reports
 .coverage
-.tox
 nosetests.xml
 htmlcov
 
@@ -35,6 +34,9 @@ htmlcov
 .mr.developer.cfg
 .project
 .pydevproject
+
+# uv
+.venv
 
 # Pycharm/Intellij
 .idea

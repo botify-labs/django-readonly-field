@@ -32,7 +32,6 @@ INSTALLED_APPS = [
 ]
 STATIC_URL = "/static/"
 SITE_ID = 1
-MIDDLEWARE_CLASSES = ()
 LOGGING = {}
 SECRET_KEY = "yay"
 ROOT_URLCONF = "tests.readonly_app.views"
